@@ -1,1 +1,205 @@
- peshchera-gamehttps://github.com/твой-логин/peshchera-game.
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D Cave Game</title>
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #000;
+  font-family: Arial;
+}
+#info {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  color: white;
+  font-size: 20px;
+  z-index: 2;
+}
+#controls {
+  position: absolute;
+  bottom: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+  z-index: 2;
+}
+button {
+  width: 65px;
+  height: 60px;
+  border: 2px solid #888;
+  border-radius: 15px;
+  background: #222b;
+  color: white;
+  font-size: 25px;
+}
+</style>
+</head>
+<body>
+
+<div id="info">⛏️ 3D ПЕЩЕРА | Найди выход!</div>
+
+<div id="controls">
+<button id="left">⬅️</button>
+<button id="forward">⬆️</button>
+<button id="right">➡️</button>
+<button id="back">⬇️</button>
+</div>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x050505);
+scene.fog = new THREE.Fog(0x050505, 5, 35);
+
+const camera = new THREE.PerspectiveCamera(
+  75, window.innerWidth/window.innerHeight, 0.1, 100
+);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+document.body.appendChild(renderer.domElement);
+
+// Освещение
+scene.add(new THREE.AmbientLight(0x555555, 1));
+
+const torch = new THREE.PointLight(0xffaa44, 4, 15);
+scene.add(torch);
+
+// Пол
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(100,100),
+  new THREE.MeshStandardMaterial({color:0x292929, roughness:1})
+);
+floor.rotation.x = -Math.PI/2;
+floor.position.y = -1;
+scene.add(floor);
+
+// Стены пещеры
+const rockMaterial = new THREE.MeshStandardMaterial({
+  color:0x45413c,
+  roughness:1
+});
+
+function rock(x,y,z,sx,sy,sz) {
+  const mesh = new THREE.Mesh(
+    new THREE.DodecahedronGeometry(1,1),
+    rockMaterial
+  );
+  mesh.position.set(x,y,z);
+  mesh.scale.set(sx,sy,sz);
+  scene.add(mesh);
+}
+
+// Стены коридора
+for(let z=-30; z<15; z+=2) {
+  rock(-5,1,z,2,3,2);
+  rock(5,1,z,2,3,2);
+  rock(0,5,z,5,1.5,2);
+}
+
+// Камни на полу и потолке
+for(let i=0;i<100;i++) {
+  const x=(Math.random()-.5)*9;
+  const z=Math.random()*45-30;
+  rock(x, Math.random()*3-1, z,
+    .3+Math.random(), .3+Math.random(), .3+Math.random());
+}
+
+// Кристаллы
+const crystalMaterial = new THREE.MeshStandardMaterial({
+  color:0x00ccff,
+  emissive:0x004477,
+  metalness:.7,
+  roughness:.2
+});
+
+for(let i=0;i<15;i++) {
+  const crystal = new THREE.Mesh(
+    new THREE.OctahedronGeometry(.5),
+    crystalMaterial
+  );
+  crystal.position.set(
+    (Math.random()>.5?3.5:-3.5),
+    Math.random()*2,
+    Math.random()*35-25
+  );
+  scene.add(crystal);
+}
+
+// Персонаж
+const player = new THREE.Group();
+
+const body = new THREE.Mesh(
+  new THREE.CapsuleGeometry(.35,.8,4,8),
+  new THREE.MeshStandardMaterial({color:0x22aa55})
+);
+body.position.y=-.1;
+player.add(body);
+
+player.position.set(0,0,5);
+scene.add(player);
+
+camera.position.set(0,1.5,8);
+
+// Управление
+const keys = {};
+const buttons = {
+  left:'ArrowLeft',
+  right:'ArrowRight',
+  forward:'ArrowUp',
+  back:'ArrowDown'
+};
+
+window.addEventListener('keydown',e=>keys[e.key]=true);
+window.addEventListener('keyup',e=>keys[e.key]=false);
+
+for(const [id,key] of Object.entries(buttons)) {
+  const button=document.getElementById(id);
+  button.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    keys[key]=true;
+  });
+  button.addEventListener('pointerup',()=>keys[key]=false);
+  button.addEventListener('pointerleave',()=>keys[key]=false);
+  button.addEventListener('pointercancel',()=>keys[key]=false);
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+
+  if(keys.ArrowLeft) player.position.x-=.08;
+  if(keys.ArrowRight) player.position.x+=.08;
+  if(keys.ArrowUp) player.position.z-=.08;
+  if(keys.ArrowDown) player.position.z+=.08;
+
+  player.position.x=THREE.MathUtils.clamp(player.position.x,-3.5,3.5);
+  player.position.z=THREE.MathUtils.clamp(player.position.z,-28,12);
+
+  camera.position.x=player.position.x;
+  camera.position.z=player.position.z+3;
+  camera.position.y=1.5;
+  camera.lookAt(player.position.x,0,player.position.z-4);
+
+  torch.position.set(player.position.x,1,player.position.z);
+
+  renderer.render(scene,camera);
+}
+
+animate();
+
+window.addEventListener('resize',()=>{
+  camera.aspect=window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth,window.innerHeight);
+});
+</script>
+</body>
+</html>
