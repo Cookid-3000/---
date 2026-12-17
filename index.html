@@ -3,67 +3,75 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Пещера 3D — Настоящий монстр</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Пещера 3D Horror</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#000;font-family:Arial}
+body{margin:0;overflow:hidden;background:#000;font-family:Arial;touch-action:none}
+canvas{display:block}
 #info{
- position:absolute;top:12px;left:12px;z-index:3;
- color:white;font-size:17px;text-shadow:0 0 8px black;
+ position:absolute;top:12px;left:12px;color:white;
+ z-index:3;font-size:16px;text-shadow:0 2px 5px black;
+ pointer-events:none
 }
-#controls{
- position:absolute;bottom:20px;left:20px;z-index:3;
- display:grid;grid-template-columns:60px 60px 60px;gap:5px;
+#joystick{
+ position:absolute;bottom:28px;left:25px;
+ width:145px;height:145px;border-radius:50%;
+ background:#ffffff22;border:3px solid #ffffff66;
+ z-index:4;touch-action:none
 }
-#controls button{
- height:55px;border:1px solid #aaa;
- border-radius:12px;background:#ffffff55;
- color:white;font-size:24px;touch-action:none;
+#stick{
+ position:absolute;width:60px;height:60px;
+ left:40px;top:40px;border-radius:50%;
+ background:#ffffff99;border:3px solid white;
+ pointer-events:none
 }
-#up{grid-column:2}
-#left{grid-column:1}
-#down{grid-column:2}
-#right{grid-column:3}
+#sprint{
+ position:absolute;right:25px;bottom:35px;
+ width:85px;height:85px;border-radius:50%;
+ background:#d33b3bcc;color:white;
+ border:3px solid #ffaaaa;font-size:17px;
+ font-weight:bold;z-index:4;touch-action:none
+}
+#hint{
+ position:absolute;bottom:12px;right:15px;
+ color:#ddd;font-size:12px;z-index:3;
+ pointer-events:none
+}
 #message,#jumpscare{
- display:none;position:absolute;inset:0;z-index:8;
+ display:none;position:absolute;inset:0;
  align-items:center;justify-content:center;
  flex-direction:column;text-align:center;
+ z-index:8;padding:20px
 }
-#message{background:#000d;color:white}
+#message{background:#000e;color:white}
 #message button{
- background:#168cff;color:white;border:0;
- border-radius:12px;padding:14px 25px;font-size:20px;
+ padding:14px 25px;border:0;border-radius:12px;
+ background:#168cff;color:white;font-size:20px
 }
-#jumpscare{
- z-index:10;background:#180000;overflow:hidden;
-}
+#jumpscare{z-index:10;background:#180000}
 #scareFace{
- width:min(85vw,520px);height:min(85vw,520px);
+ width:min(80vw,450px);height:min(80vw,450px);
  border-radius:50%;
- background:radial-gradient(circle at 50% 45%,#a01818,#350000 65%,#050000);
+ background:radial-gradient(circle,#a01818,#350000 70%);
  border:8px solid #570000;box-shadow:0 0 80px red;
- position:relative;animation:scare .12s infinite alternate;
+ position:relative;animation:scare .12s infinite alternate
 }
 .eye{
  position:absolute;top:28%;width:22%;height:17%;
- background:white;border-radius:50%;box-shadow:0 0 30px red;
+ background:white;border-radius:50%;box-shadow:0 0 30px red
 }
 .eye:after{
  content:"";position:absolute;width:45%;height:80%;
- left:30%;top:10%;background:red;border-radius:50%;
+ left:30%;top:10%;background:red;border-radius:50%
 }
 .eye.one{left:17%}.eye.two{right:17%}
 #mouth{
  position:absolute;left:25%;top:58%;width:50%;height:29%;
  background:#050000;border-radius:15% 15% 50% 50%;
- border:5px solid #a52b2b;overflow:hidden;
+ border:5px solid #a52b2b
 }
-#teeth{color:white;font-size:35px;text-align:center}
-#scareText{
- color:red;font-size:clamp(27px,8vw,65px);
- font-weight:1000;text-shadow:0 0 20px red;margin:10px;
-}
+#scareText{color:red;font-size:clamp(27px,7vw,55px);font-weight:bold}
 @keyframes scare{
  from{transform:scale(1) rotate(-2deg)}
  to{transform:scale(1.12) rotate(2deg)}
@@ -76,18 +84,19 @@ body.shake{animation:shake .06s infinite}
  75%{transform:translate(-4px,-5px)}
  100%{transform:translate(0,0)}
 }
+@media(pointer:fine){
+ #joystick,#sprint{opacity:.55}
+ #hint{font-size:14px}
+}
 </style>
 </head>
 <body>
 
-<div id="info">💎 Найди зелёный выход! 👹 Монстр охотится!</div>
+<div id="info">💎 Найди зелёный выход!<br>👹 Монстр охотится!</div>
 
-<div id="controls">
- <button id="up">⬆️</button>
- <button id="left">⬅️</button>
- <button id="down">⬇️</button>
- <button id="right">➡️</button>
-</div>
+<div id="joystick"><div id="stick"></div></div>
+<button id="sprint">🏃<br>БЕГ</button>
+<div id="hint">Слева — движение · Справа — камера</div>
 
 <div id="message">
  <h1 id="result"></h1>
@@ -99,7 +108,7 @@ body.shake{animation:shake .06s infinite}
  <div id="scareFace">
   <div class="eye one"></div>
   <div class="eye two"></div>
-  <div id="mouth"><div id="teeth">▾ ▾ ▾ ▾</div></div>
+  <div id="mouth"></div>
  </div>
  <div id="scareText">БУУУ! ТЕБЯ ПОЙМАЛИ!</div>
 </div>
@@ -108,35 +117,34 @@ body.shake{animation:shake .06s infinite}
 <script>
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x05070b);
-scene.fog=new THREE.Fog(0x05070b,8,48);
+scene.fog=new THREE.Fog(0x05070b,10,55);
 
 const camera=new THREE.PerspectiveCamera(
- 75,innerWidth/innerHeight,0.1,1000
+ 70,innerWidth/innerHeight,0.1,1000
 );
 
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0x8294bd,0x17101b,1.1));
 
-const mainLight=new THREE.PointLight(0x7799ff,2,20);
-scene.add(mainLight);
+const playerLight=new THREE.PointLight(0x7799ff,2,20);
+scene.add(playerLight);
 
 const rockMaterial=new THREE.MeshStandardMaterial({
  color:0x343941,roughness:1
 });
 
 function rock(x,y,z,sx,sy,sz){
- const mesh=new THREE.Mesh(
+ const m=new THREE.Mesh(
   new THREE.DodecahedronGeometry(1,1),rockMaterial
  );
- mesh.position.set(x,y,z);
- mesh.scale.set(sx,sy,sz);
- scene.add(mesh);
+ m.position.set(x,y,z);
+ m.scale.set(sx,sy,sz);
+ scene.add(m);
 }
 
 const floor=new THREE.Mesh(
@@ -154,29 +162,22 @@ for(let z=-35;z<=35;z+=4){
 }
 
 for(let i=0;i<65;i++){
- rock(
-  Math.random()*7-3.5,-0.65,Math.random()*65-30,
-  Math.random()*0.7+0.2,
-  Math.random()*0.5+0.2,
-  Math.random()*0.7+0.2
- );
+ rock(Math.random()*7-3.5,-0.65,Math.random()*65-30,
+ Math.random()*0.7+0.2,Math.random()*0.5+0.2,
+ Math.random()*0.7+0.2);
 }
 
-// Кристаллы
 const crystalMat=new THREE.MeshStandardMaterial({
  color:0x00ccff,emissive:0x0066aa,emissiveIntensity:2
 });
 
 for(let i=0;i<18;i++){
- const crystal=new THREE.Mesh(
-  new THREE.OctahedronGeometry(0.4),
-  crystalMat
+ const c=new THREE.Mesh(
+  new THREE.OctahedronGeometry(0.4),crystalMat
  );
- crystal.position.set(
-  Math.random()*7-3.5,Math.random()*2,
-  Math.random()*55-25
- );
- scene.add(crystal);
+ c.position.set(Math.random()*7-3.5,Math.random()*2,
+ Math.random()*55-25);
+ scene.add(c);
 }
 
 // ИГРОК
@@ -198,155 +199,90 @@ player.add(playerHead);
 player.position.set(0,0,25);
 scene.add(player);
 
-// НАСТОЯЩИЙ МОНСТР
+// МОНСТР
 const monster=new THREE.Group();
 
-const skin=new THREE.MeshStandardMaterial({
- color:0x321313,roughness:0.95
-});
-const darkSkin=new THREE.MeshStandardMaterial({
- color:0x160707,roughness:1
-});
-const bone=new THREE.MeshStandardMaterial({
- color:0xd6c8ad,roughness:0.8
-});
-const redEye=new THREE.MeshStandardMaterial({
+const skin=new THREE.MeshStandardMaterial({color:0x321313});
+const dark=new THREE.MeshStandardMaterial({color:0x160707});
+const bone=new THREE.MeshStandardMaterial({color:0xd6c8ad});
+const eyes=new THREE.MeshStandardMaterial({
  color:0xff0000,emissive:0xff0000,emissiveIntensity:4
 });
 
-function addMesh(parent,geometry,material,x,y,z,sx=1,sy=1,sz=1){
- const m=new THREE.Mesh(geometry,material);
+function part(parent,geo,mat,x,y,z,sx=1,sy=1,sz=1){
+ const m=new THREE.Mesh(geo,mat);
  m.position.set(x,y,z);
  m.scale.set(sx,sy,sz);
- m.castShadow=true;
- m.receiveShadow=true;
  parent.add(m);
  return m;
 }
 
-function makeLimb(parent,x,y,z,length,radius,material){
- const mesh=addMesh(
-  parent,new THREE.CylinderGeometry(radius*0.65,radius,length,9),
-  material,x,y,z
- );
- return mesh;
+function limb(parent,x,y,z,length,radius,mat){
+ return part(parent,new THREE.CylinderGeometry(radius*.65,radius,length,9),
+ mat,x,y,z);
 }
 
-// Тело
-addMesh(monster,new THREE.SphereGeometry(0.75,16,12),
- skin,0,1.5,0,0.9,1.5,0.55);
+part(monster,new THREE.SphereGeometry(.75,16,12),
+ skin,0,1.5,0,.9,1.5,.55);
+part(monster,new THREE.SphereGeometry(.65,12,12),
+ dark,0,1.6,.35,1,1.2,.35);
+part(monster,new THREE.CylinderGeometry(.3,.5,.65,12),
+ skin,0,2.35,.05);
+part(monster,new THREE.SphereGeometry(.63,20,16),
+ skin,0,2.95,.15,.85,1.1,.8);
+part(monster,new THREE.SphereGeometry(.42,16,12),
+ dark,0,2.82,.62,1,.9,.45);
 
-// Грудная клетка
-addMesh(monster,new THREE.SphereGeometry(0.65,12,12),
- darkSkin,0,1.6,0.35,1,1.2,0.35);
-
-// Шея
-addMesh(monster,new THREE.CylinderGeometry(0.3,0.5,0.65,12),
- skin,0,2.35,0.05);
-
-// Голова
-addMesh(monster,new THREE.SphereGeometry(0.63,20,16),
- skin,0,2.95,0.15,0.85,1.1,0.8);
-
-// Лицо
-addMesh(monster,new THREE.SphereGeometry(0.42,16,12),
- darkSkin,0,2.82,0.62,1,0.9,0.45);
-
-// Глаза
-for(const x of [-0.25,0.25]){
- addMesh(monster,new THREE.SphereGeometry(0.13,16,12),
- redEye,x,3.08,0.91);
-
- addMesh(monster,new THREE.SphereGeometry(0.2,12,8),
- darkSkin,x,3.28,0.83,1.3,0.55,0.8);
+for(const x of [-.25,.25]){
+ part(monster,new THREE.SphereGeometry(.13,16,12),
+ eyes,x,3.08,.91);
 }
 
-// Огромная пасть
-addMesh(monster,new THREE.SphereGeometry(0.31,16,12),
- darkSkin,0,2.65,0.96,1.1,0.9,0.5);
+part(monster,new THREE.SphereGeometry(.31,16,12),
+ dark,0,2.65,.96,1.1,.9,.5);
 
-// Зубы
 for(let i=0;i<7;i++){
- const x=-0.25+i*0.083;
- const tooth=new THREE.Mesh(
-  new THREE.ConeGeometry(0.055,0.22,6),bone
- );
- tooth.position.set(x,2.77,1.12);
- tooth.rotation.x=Math.PI;
- monster.add(tooth);
-
- const bottom=new THREE.Mesh(
-  new THREE.ConeGeometry(0.045,0.17,6),bone
- );
- bottom.position.set(x,2.54,1.12);
- monster.add(bottom);
+ const x=-.25+i*.083;
+ const t=part(monster,new THREE.ConeGeometry(.055,.22,6),
+ bone,x,2.77,1.12);
+ t.rotation.x=Math.PI;
+ part(monster,new THREE.ConeGeometry(.045,.17,6),
+ bone,x,2.54,1.12);
 }
 
-// Рога
-for(const x of [-0.42,0.42]){
- const horn=new THREE.Mesh(
-  new THREE.ConeGeometry(0.16,0.65,8),darkSkin
- );
- horn.position.set(x,3.65,0.05);
- horn.rotation.z=x<0?0.35:-0.35;
- monster.add(horn);
+for(const x of [-.42,.42]){
+ const h=part(monster,new THREE.ConeGeometry(.16,.65,8),
+ dark,x,3.65,.05);
+ h.rotation.z=x<0?.35:-.35;
 }
 
-// Длинные подвижные руки
-const arms=[];
+const arms=[],legs=[];
 
 for(const side of [-1,1]){
  const arm=new THREE.Group();
- arm.position.set(side*0.58,2.1,0);
+ arm.position.set(side*.58,2.1,0);
  monster.add(arm);
-
- makeLimb(arm,side*0.35,-0.35,0,0.95,0.22,skin);
- makeLimb(arm,side*0.65,-1.0,0.05,0.9,0.15,darkSkin);
-
- addMesh(arm,new THREE.SphereGeometry(0.2,12,10),
- skin,side*0.72,-1.45,0.05);
-
- // Длинные когти
+ limb(arm,side*.35,-.35,0,.95,.22,skin);
+ limb(arm,side*.65,-1,.05,.9,.15,dark);
+ part(arm,new THREE.SphereGeometry(.2,12,10),
+ skin,side*.72,-1.45,.05);
  for(let c=-1;c<=1;c++){
-  const claw=new THREE.Mesh(
-   new THREE.ConeGeometry(0.065,0.42,7),bone
-  );
-  claw.position.set(
-   side*0.72+c*0.13,-1.7,0.16
-  );
-  claw.rotation.x=-0.5;
-  claw.rotation.z=c*0.3;
-  arm.add(claw);
+  const claw=part(arm,new THREE.ConeGeometry(.065,.42,7),
+  bone,side*.72+c*.13,-1.7,.16);
+  claw.rotation.x=-.5;
  }
  arms.push(arm);
-}
 
-// Длинные ноги
-const legs=[];
-
-for(const side of [-1,1]){
  const leg=new THREE.Group();
- leg.position.set(side*0.35,1.0,0);
+ leg.position.set(side*.35,1,0);
  monster.add(leg);
-
- makeLimb(leg,0,-0.5,0,1.0,0.24,skin);
- makeLimb(leg,0,-1.25,0.12,0.8,0.16,darkSkin);
-
- addMesh(leg,new THREE.SphereGeometry(0.25,12,10),
- darkSkin,0,-1.65,0.3,1.1,0.55,1.4);
-
- for(let c=-1;c<=1;c++){
-  const claw=new THREE.Mesh(
-   new THREE.ConeGeometry(0.06,0.3,7),bone
-  );
-  claw.position.set(c*0.14,-1.75,0.48);
-  claw.rotation.x=-Math.PI/2;
-  leg.add(claw);
- }
+ limb(leg,0,-.5,0,1,.24,skin);
+ limb(leg,0,-1.25,.12,.8,.16,dark);
+ part(leg,new THREE.SphereGeometry(.25,12,10),
+ dark,0,-1.65,.3,1.1,.55,1.4);
  legs.push(leg);
 }
 
-// Светящиеся глаза и красное освещение
 const monsterLight=new THREE.PointLight(0xff0000,2,10);
 monsterLight.position.set(0,3,1);
 monster.add(monsterLight);
@@ -360,121 +296,211 @@ exit.position.set(0,1,-34);
 scene.add(exit);
 
 const exitRing=new THREE.Mesh(
- new THREE.TorusGeometry(2,0.25,12,40),
+ new THREE.TorusGeometry(2,.25,12,40),
  new THREE.MeshStandardMaterial({
   color:0x00ff66,emissive:0x00ff44,emissiveIntensity:3
  })
 );
 exit.add(exitRing);
-
-const exitLight=new THREE.PointLight(0x00ff66,4,15);
-exit.add(exitLight);
+exit.add(new THREE.PointLight(0x00ff66,4,15));
 
 // УПРАВЛЕНИЕ
 const keys={};
 let gameOver=false;
-let gameWon=false;
+let sprinting=false;
+let joyX=0,joyY=0;
+let yaw=0,pitch=.18;
 let monsterTime=0;
 
 window.addEventListener("keydown",e=>{
  keys[e.key.toLowerCase()]=true;
+ if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(e.key.toLowerCase()))
+ e.preventDefault();
 });
 window.addEventListener("keyup",e=>{
  keys[e.key.toLowerCase()]=false;
 });
 
-function hold(id,key){
- const b=document.getElementById(id);
- b.addEventListener("pointerdown",e=>{
-  e.preventDefault();keys[key]=true;
- });
- b.addEventListener("pointerup",()=>keys[key]=false);
- b.addEventListener("pointerleave",()=>keys[key]=false);
- b.addEventListener("pointercancel",()=>keys[key]=false);
-}
-hold("up","w");
-hold("down","s");
-hold("left","a");
-hold("right","d");
+// ВИРТУАЛЬНЫЙ ДЖОЙСТИК
+const joystick=document.getElementById("joystick");
+const stick=document.getElementById("stick");
+let joyPointer=null;
 
-// ЗВУК СКРИМЕРА
+function setJoystick(e){
+ const r=joystick.getBoundingClientRect();
+ let x=e.clientX-(r.left+r.width/2);
+ let y=e.clientY-(r.top+r.height/2);
+ const max=48;
+ const len=Math.hypot(x,y);
+ if(len>max){x=x/len*max;y=y/len*max;}
+ joyX=x/max;
+ joyY=y/max;
+ stick.style.left=(40+x)+"px";
+ stick.style.top=(40+y)+"px";
+}
+
+joystick.addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ joyPointer=e.pointerId;
+ joystick.setPointerCapture(e.pointerId);
+ setJoystick(e);
+});
+joystick.addEventListener("pointermove",e=>{
+ if(e.pointerId===joyPointer)setJoystick(e);
+});
+function releaseJoy(e){
+ if(e.pointerId!==joyPointer)return;
+ joyPointer=null;
+ joyX=0;joyY=0;
+ stick.style.left="40px";
+ stick.style.top="40px";
+}
+joystick.addEventListener("pointerup",releaseJoy);
+joystick.addEventListener("pointercancel",releaseJoy);
+
+// КНОПКА БЕГА
+const sprintButton=document.getElementById("sprint");
+sprintButton.addEventListener("pointerdown",e=>{
+ e.preventDefault();sprinting=true;
+});
+sprintButton.addEventListener("pointerup",()=>sprinting=false);
+sprintButton.addEventListener("pointerleave",()=>sprinting=false);
+sprintButton.addEventListener("pointercancel",()=>sprinting=false);
+
+window.addEventListener("keydown",e=>{
+ if(e.key==="Shift")sprinting=true;
+});
+window.addEventListener("keyup",e=>{
+ if(e.key==="Shift")sprinting=false;
+});
+
+// ПОВОРОТ КАМЕРЫ МЫШЬЮ И ПАЛЬЦЕМ
+let lookPointer=null,lastX=0,lastY=0;
+
+renderer.domElement.addEventListener("pointerdown",e=>{
+ if(e.pointerType==="mouse"){
+  if(e.button!==0)return;
+  lookPointer=e.pointerId;
+  lastX=e.clientX;
+  lastY=e.clientY;
+  renderer.domElement.setPointerCapture(e.pointerId);
+ }else if(e.clientX>innerWidth*.35){
+  lookPointer=e.pointerId;
+  lastX=e.clientX;
+  lastY=e.clientY;
+  renderer.domElement.setPointerCapture(e.pointerId);
+ }
+});
+
+renderer.domElement.addEventListener("pointermove",e=>{
+ if(e.pointerId!==lookPointer)return;
+ const dx=e.clientX-lastX;
+ const dy=e.clientY-lastY;
+ yaw-=dx*.005;
+ pitch-=dy*.003;
+ pitch=THREE.MathUtils.clamp(pitch,-.15,.65);
+ lastX=e.clientX;
+ lastY=e.clientY;
+});
+
+function stopLook(e){
+ if(e.pointerId===lookPointer)lookPointer=null;
+}
+renderer.domElement.addEventListener("pointerup",stopLook);
+renderer.domElement.addEventListener("pointercancel",stopLook);
+
+// ЗВУК
 function playScareSound(){
  try{
   const AC=window.AudioContext||window.webkitAudioContext;
   const audio=new AC();
-  const duration=1.5;
   const buffer=audio.createBuffer(
-   1,audio.sampleRate*duration,audio.sampleRate
+   1,audio.sampleRate*1.5,audio.sampleRate
   );
   const data=buffer.getChannelData(0);
-
   for(let i=0;i<data.length;i++){
    const t=i/audio.sampleRate;
-   const fade=Math.min(1,t*15)*Math.max(0,1-t/duration);
-   data[i]=(Math.random()*2-1)*fade*0.7;
+   const fade=Math.min(1,t*15)*Math.max(0,1-t/1.5);
+   data[i]=(Math.random()*2-1)*fade*.7;
   }
-
   const source=audio.createBufferSource();
   const gain=audio.createGain();
-  source.buffer=buffer;
-  gain.gain.value=0.8;
-  source.connect(gain);
-  gain.connect(audio.destination);
+  source.buffer=buffer;gain.gain.value=.8;
+  source.connect(gain);gain.connect(audio.destination);
   source.start();
  }catch(e){}
 }
 
-// СКРИМЕР
+// ПОБЕДА И ПОРАЖЕНИЕ
 function jumpscare(){
  if(gameOver)return;
  gameOver=true;
  document.getElementById("jumpscare").style.display="flex";
  document.body.classList.add("shake");
  playScareSound();
-
  setTimeout(()=>{
   document.body.classList.remove("shake");
   document.getElementById("jumpscare").style.display="none";
   document.getElementById("message").style.display="flex";
   document.getElementById("result").innerText="💀 ТЫ ПРОИГРАЛ!";
-  document.getElementById("resultText").innerText=
-   "Монстр поймал тебя! Попробуй снова.";
+  document.getElementById("resultText").innerText="Монстр поймал тебя!";
  },2200);
 }
 
 function win(){
  gameOver=true;
- gameWon=true;
  document.getElementById("message").style.display="flex";
  document.getElementById("result").innerText="🎉 ТЫ ВЫБРАЛСЯ!";
- document.getElementById("resultText").innerText=
-  "Ты убежал от монстра!";
+ document.getElementById("resultText").innerText="Ты убежал от монстра!";
 }
 
 function restart(){
  gameOver=false;
- gameWon=false;
  player.position.set(0,0,25);
  monster.position.set(0,0,5);
  monster.rotation.set(0,0,0);
- monsterTime=0;
-
+ yaw=0;pitch=.18;
+ joyX=0;joyY=0;
+ sprinting=false;
+ keys.w=keys.a=keys.s=keys.d=false;
+ stick.style.left="40px";
+ stick.style.top="40px";
  document.getElementById("message").style.display="none";
  document.getElementById("jumpscare").style.display="none";
  document.body.classList.remove("shake");
 }
 
 // ИГРОВОЙ ЦИКЛ
+const clock=new THREE.Clock();
+
 function animate(){
  requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.05);
 
  if(!gameOver){
-  const speed=0.15;
+  // WASD + джойстик
+  let forward=0,side=0;
+  if(keys.w||keys.arrowup)forward+=1;
+  if(keys.s||keys.arrowdown)forward-=1;
+  if(keys.d||keys.arrowright)side+=1;
+  if(keys.a||keys.arrowleft)side-=1;
 
-  if(keys["w"]||keys["arrowup"])player.position.z-=speed;
-  if(keys["s"]||keys["arrowdown"])player.position.z+=speed;
-  if(keys["a"]||keys["arrowleft"])player.position.x-=speed;
-  if(keys["d"]||keys["arrowright"])player.position.x+=speed;
+  forward+=-joyY;
+  side+=joyX;
+
+  const len=Math.hypot(forward,side);
+  if(len>1){forward/=len;side/=len;}
+
+  const speed=sprinting?8:4.5;
+
+  // Движение относительно камеры
+  const moveX=(-Math.sin(yaw)*forward+
+               Math.cos(yaw)*side)*speed*dt;
+  const moveZ=(-Math.cos(yaw)*forward-
+               Math.sin(yaw)*side)*speed*dt;
+
+  player.position.x+=moveX;
+  player.position.z+=moveZ;
 
   player.position.x=THREE.MathUtils.clamp(
    player.position.x,-3.8,3.8
@@ -483,59 +509,57 @@ function animate(){
    player.position.z,-33,33
   );
 
-  // Монстр преследует игрока
+  if(len>.05){
+   player.rotation.y=Math.atan2(moveX,moveZ);
+  }
+
+  // Монстр преследует
   const dx=player.position.x-monster.position.x;
   const dz=player.position.z-monster.position.z;
-  const distance=Math.sqrt(dx*dx+dz*dz);
+  const distance=Math.hypot(dx,dz);
 
   if(distance>1.4){
-   const monsterSpeed=0.09;
-   monster.position.x+=(dx/distance)*monsterSpeed;
-   monster.position.z+=(dz/distance)*monsterSpeed;
+   const monsterSpeed=1.65;
+   monster.position.x+=(dx/distance)*monsterSpeed*dt;
+   monster.position.z+=(dz/distance)*monsterSpeed*dt;
   }
 
-  monster.lookAt(
-   player.position.x,
-   monster.position.y+1.5,
-   player.position.z
-  );
+  monster.lookAt(player.position.x,1.5,player.position.z);
 
-  // Анимация бега монстра
-  monsterTime+=0.13;
-  arms[0].rotation.z=Math.sin(monsterTime)*0.55;
-  arms[1].rotation.z=-Math.sin(monsterTime)*0.55;
-  legs[0].rotation.x=Math.sin(monsterTime)*0.65;
-  legs[1].rotation.x=-Math.sin(monsterTime)*0.65;
-  monster.position.y=Math.abs(Math.sin(monsterTime*2))*0.12;
+  monsterTime+=dt*8;
+  arms[0].rotation.z=Math.sin(monsterTime)*.55;
+  arms[1].rotation.z=-Math.sin(monsterTime)*.55;
+  legs[0].rotation.x=Math.sin(monsterTime)*.65;
+  legs[1].rotation.x=-Math.sin(monsterTime)*.65;
+  monster.position.y=Math.abs(Math.sin(monsterTime*2))*.12;
 
-  // Монстр догнал игрока
-  if(distance<1.5){
-   jumpscare();
-  }
-
-  // Игрок дошёл до выхода
-  if(player.position.z<-31){
-   win();
-  }
+  if(distance<1.5)jumpscare();
+  if(player.position.z<-31)win();
  }
 
- // Камера
- camera.position.set(
-  player.position.x,
-  player.position.y+3,
-  player.position.z+6
- );
- camera.lookAt(
-  player.position.x,
-  player.position.y+0.6,
-  player.position.z-3
+ // КАМЕРА
+ const cameraDistance=6;
+ const targetX=player.position.x+Math.sin(yaw)*cameraDistance;
+ const targetZ=player.position.z+Math.cos(yaw)*cameraDistance;
+
+ const desired=new THREE.Vector3(
+  targetX,
+  player.position.y+2.5+pitch*3,
+  targetZ
  );
 
- mainLight.position.set(
+ camera.position.lerp(desired,1-Math.exp(-8*dt));
+ camera.lookAt(
+  player.position.x,
+  player.position.y+1.1,
+  player.position.z
+ );
+
+ playerLight.position.set(
   player.position.x,2,player.position.z
  );
 
- exitRing.rotation.z+=0.01;
+ exitRing.rotation.z+=dt*.7;
 
  renderer.render(scene,camera);
 }
